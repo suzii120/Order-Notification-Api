@@ -315,7 +315,7 @@
         const backendText = await res.text();
 
         previewBox.style.display = "block";
-        serverResp.textContent = "Backend: " + backendText;
+        serverResp.textContent = backendText;
 
         if (currentType === "email") {
           previewType.textContent = "📧 EMAIL SENT TO CUSTOMER";
