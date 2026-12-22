@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Hub • Control Center</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #090d16;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.25) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(236, 72, 153, 0.22) 0px, transparent 50%);
+      color: #f8fafc;
+      padding: 28px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #10b981;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 34px;
+      background: linear-gradient(90deg, #ffffff, #a5b4fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 15px;
+    }
+
+    .nav-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(236, 72, 153, 0.18));
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 24px;
+      padding: 28px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.25s ease;
+      display: block;
+      text-align: center;
+    }
+
+    .nav-card:hover {
+      transform: translateY(-4px);
+      border-color: #818cf8;
+      box-shadow: 0 18px 36px rgba(99, 102, 241, 0.3);
+    }
+
+    .card-icon {
+      font-size: 38px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="status-pill"><span class="dot"></span> Spring Boot API Live</div>
+      <h1>Control Center</h1>
+      <p class="subtitle">Launch your order and notification dispatch service.</p>
+    </div>
+
+    <a href="/order.html" class="nav-card">
+      <div class="card-icon">🔔</div>
+      <div class="card-title">Order & Notification Studio</div>
+      <div class="card-desc">Dispatch Email, SMS, and Pop-Up alerts via OrderService.</div>
+    </a>
+  </div>
+</body>
+</html>
