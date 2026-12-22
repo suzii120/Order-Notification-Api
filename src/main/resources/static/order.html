@@ -258,7 +258,7 @@
     </div>
 
     <h1>Order Studio</h1>
-    <p class="subtitle">Test your Java NotificationService with live UI previews.</p>
+   <p class="subtitle">Place an order and preview instant customer notifications.</p>
 
     <label class="label" for="itemName">Product Name</label>
     <input type="text" id="itemName" class="input-box" value="MacBook Pro M4" />
@@ -308,7 +308,7 @@
       const previewText = document.getElementById("previewText");
       const serverResp = document.getElementById("serverResponse");
 
-      btn.textContent = "⏳ Calling Java Backend...";
+      btn.textContent = "⏳ Placing Order...";
 
       try {
         const res = await fetch(`/order?type=${currentType}`);
