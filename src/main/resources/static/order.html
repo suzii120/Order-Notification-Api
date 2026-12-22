@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order & Notification Studio</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #090d16;
+      background-image: 
+        radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.28) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(236, 72, 153, 0.25) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(16, 185, 129, 0.12) 0px, transparent 60%);
+      color: #f8fafc;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    #liveToast {
+      position: fixed;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(251, 191, 36, 0.2);
+      padding: 14px 22px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 100;
+      transition: top 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+    }
+
+    #liveToast.show {
+      top: 24px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.78);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65);
+      width: 100%;
+      max-width: 450px;
+      padding: 32px;
+      border-radius: 28px;
+      position: relative;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .pill {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #a5b4fc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .back-btn {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: #ffffff; }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .input-box {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 22px;
+      transition: all 0.2s;
+    }
+    .input-box:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+    }
+
+    .channels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .ch-card {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .ch-card:hover {
+      transform: translateY(-3px);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .ch-card.active[data-type="email"] {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.15);
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.25);
+    }
+
+    .ch-card.active[data-type="sms"] {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.15);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .ch-card.active[data-type="popup"] {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.15);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+    }
+
+    .ch-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+    .ch-title { font-size: 13px; font-weight: 700; color: #f1f5f9; }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(168, 85, 247, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(236, 72, 153, 0.5);
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .preview-box {
+      margin-top: 22px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 16px;
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+      color: #94a3b8;
+    }
+
+    .preview-body {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .server-tag {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="liveToast">
+    <span style="font-size: 20px;">🔔</span>
+    <div>
+      <div style="font-size: 12px; font-weight: 700; color: #fbbf24;">NEW ORDER ALERT</div>
+      <div id="toastMsg" style="font-size: 13px; color: #f8fafc;">Your order has been confirmed!</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top-bar">
+      <span class="pill">⚡ Live Dispatch</span>
+      <a href="/index2.html" class="back-btn">← Control Center</a>
+    </div>
+
+    <h1>Order Studio</h1>
+    <p class="subtitle">Test your Java NotificationService with live UI previews.</p>
+
+    <label class="label" for="itemName">Product Name</label>
+    <input type="text" id="itemName" class="input-box" value="MacBook Pro M4" />
+
+    <span class="label">Select Service Implementation</span>
+    <div class="channels">
+      <div class="ch-card active" data-type="email" onclick="pickChannel('email', this)">
+        <span class="ch-icon">📧</span>
+        <span class="ch-title">EmailService</span>
+      </div>
+      <div class="ch-card" data-type="sms" onclick="pickChannel('sms', this)">
+        <span class="ch-icon">💬</span>
+        <span class="ch-title">SmsService</span>
+      </div>
+      <div class="ch-card" data-type="popup" onclick="pickChannel('popup', this)">
+        <span class="ch-icon">🔔</span>
+        <span class="ch-title">PopUpService</span>
+      </div>
+    </div>
+
+    <button class="btn" id="orderBtn" onclick="triggerOrder()">🚀 Place Order Now</button>
+
+    <div class="preview-box" id="previewBox">
+      <div class="preview-header">
+        <span id="previewType">📧 INBOX PREVIEW</span>
+        <span>JUST NOW</span>
+      </div>
+      <div class="preview-body" id="previewText"></div>
+      <div class="server-tag" id="serverResponse"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentType = "email";
+
+    function pickChannel(type, el) {
+      currentType = type;
+      document.querySelectorAll(".ch-card").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    async function triggerOrder() {
+      const item = document.getElementById("itemName").value.trim() || "Mystery Item";
+      const btn = document.getElementById("orderBtn");
+      const previewBox = document.getElementById("previewBox");
+      const previewType = document.getElementById("previewType");
+      const previewText = document.getElementById("previewText");
+      const serverResp = document.getElementById("serverResponse");
+
+      btn.textContent = "⏳ Calling Java Backend...";
+
+      try {
+        const res = await fetch(`/order?type=${currentType}`);
+        const backendText = await res.text();
+
+        previewBox.style.display = "block";
+        serverResp.textContent = "Backend: " + backendText;
+
+        if (currentType === "email") {
+          previewType.textContent = "📧 EMAIL SENT TO CUSTOMER";
+          previewText.innerHTML = `<strong>Subject:</strong> Order Confirmed!<br>Hi there, your order for <strong>${item}</strong> is being packed.`;
+        } else if (currentType === "sms") {
+          previewType.textContent = "💬 SMS TEXT MESSAGE";
+          previewText.innerHTML = `<strong>[StudentID Store]:</strong> Thanks! Your <strong>${item}</strong> order is confirmed & queued for dispatch.`;
+        } else {
+          previewType.textContent = "🔔 POP-UP BANNER TRIGGERED";
+          previewText.innerHTML = `In-app alert pushed to screen for <strong>${item}</strong>.`;
+          showFloatingToast(`Order placed: ${item}`);
+        }
+      } catch (e) {
+        previewBox.style.display = "block";
+        previewType.textContent = "⚠️ CONNECTION ERROR";
+        previewText.textContent = "Make sure the /order endpoint is added to DemoApplication.java.";
+        serverResp.textContent = "Offline";
+      } finally {
+      btn.textContent = "🚀 Place Order Now";
+    }
+  }
+
+  function showFloatingToast(msg) {
+    const toast = document.getElementById("liveToast");
+    document.getElementById("toastMsg").textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3500);
+  }
+</script>
+</body>
+</html>
